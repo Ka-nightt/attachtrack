@@ -1,0 +1,58 @@
+2026-03-27 09:53:03,374 INFO: Logging run of `manage.py deploy`...
+2026-03-27 09:53:03,375 INFO: Created C:\Users\USER\Pictures\attachtrack\dsd_logs\dsd_2026-03-27-095303.log.
+2026-03-27 09:53:03,376 INFO: 
+2026-03-27 09:53:03,376 INFO: CLI args:
+2026-03-27 09:53:03,376 INFO:   verbosity: 1
+2026-03-27 09:53:03,376 INFO:   settings: None
+2026-03-27 09:53:03,376 INFO:   pythonpath: None
+2026-03-27 09:53:03,376 INFO:   traceback: False
+2026-03-27 09:53:03,376 INFO:   no_color: False
+2026-03-27 09:53:03,377 INFO:   force_color: False
+2026-03-27 09:53:03,377 INFO:   automate_all: True
+2026-03-27 09:53:03,377 INFO:   no_logging: False
+2026-03-27 09:53:03,378 INFO:   ignore_unclean_git: False
+2026-03-27 09:53:03,378 INFO:   deployed_project_name: 
+2026-03-27 09:53:03,378 INFO:   region: us-3.platform.sh
+2026-03-27 09:53:03,378 INFO:   unit_testing: False
+2026-03-27 09:53:03,378 INFO:   e2e_testing: False
+2026-03-27 09:53:03,464 INFO: 
+2026-03-27 09:53:03,464 INFO: Deployment target: Heroku
+2026-03-27 09:53:03,507 INFO:   Using plugin: dsd_heroku
+2026-03-27 09:53:03,885 INFO: Local platform identified: Windows
+2026-03-27 09:53:03,885 INFO: Local project name: attachtrack
+2026-03-27 09:53:03,885 INFO: Project root: C:\Users\USER\Pictures\attachtrack
+2026-03-27 09:53:03,890 INFO: Found .git dir at C:\Users\USER\Pictures\attachtrack.
+2026-03-27 09:53:03,890 INFO: 
+2026-03-27 09:53:03,890 INFO: git status --porcelain
+2026-03-27 09:53:04,032 INFO:  M attachtrack/__pycache__/settings.cpython-314.pyc
+2026-03-27 09:53:04,032 INFO:  M attachtrack/settings.py
+2026-03-27 09:53:04,033 INFO: ?? dsd_logs/
+2026-03-27 09:53:04,033 INFO: 
+2026-03-27 09:53:04,033 INFO: git diff --unified=0
+2026-03-27 09:53:04,126 INFO: diff --git a/attachtrack/__pycache__/settings.cpython-314.pyc b/attachtrack/__pycache__/settings.cpython-314.pyc
+2026-03-27 09:53:04,126 INFO: index a67865d..da53041 100644
+2026-03-27 09:53:04,126 INFO: Binary files a/attachtrack/__pycache__/settings.cpython-314.pyc and b/attachtrack/__pycache__/settings.cpython-314.pyc differ
+2026-03-27 09:53:04,126 INFO: diff --git a/attachtrack/settings.py b/attachtrack/settings.py
+2026-03-27 09:53:04,126 INFO: index 6359509..b56c29a 100644
+2026-03-27 09:53:04,126 INFO: --- a/attachtrack/settings.py
+2026-03-27 09:53:04,126 INFO: +++ b/attachtrack/settings.py
+2026-03-27 09:53:04,126 INFO: @@ -19,0 +20 @@ INSTALLED_APPS = [
+2026-03-27 09:53:04,127 INFO: +    'django_simple_deploy', 
+2026-03-27 09:53:04,127 INFO: 
+2026-03-27 09:53:04,127 INFO: 
+2026-03-27 09:53:04,127 INFO: DSDCommandError:
+2026-03-27 09:53:04,127 INFO: 
+2026-03-27 09:53:04,127 INFO: The output of `git status` indicates that you have uncommitted changes.
+2026-03-27 09:53:04,127 INFO: 
+2026-03-27 09:53:04,127 INFO: We highly recommend you commit all changes before running the deploy command,
+2026-03-27 09:53:04,127 INFO: so you can easily undo configuration changes if deployment doesn't work, or if
+2026-03-27 09:53:04,128 INFO: you wish to deploy to a different platform.
+2026-03-27 09:53:04,128 INFO: 
+2026-03-27 09:53:04,128 INFO: Please commit all changes and then run the deploy command again. If you really
+2026-03-27 09:53:04,128 INFO: wish to continue without committing current changes, you can use
+2026-03-27 09:53:04,128 INFO: the --ignore-unclean-git flag.
+2026-03-27 09:53:04,128 INFO: 
+2026-03-27 09:53:04,128 INFO: It's especially important to have a clean status when using the --automate-all
+2026-03-27 09:53:04,128 INFO: flag. In this case, django-simple-deploy will make commits on your behalf. It's a
+2026-03-27 09:53:04,128 INFO: really good idea to keep your commits separate from the commits that
+2026-03-27 09:53:04,128 INFO: django-simple-deploy makes.
