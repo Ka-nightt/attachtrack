@@ -1,0 +1,72 @@
+{% extends 'core/base.html' %}
+{% block title %}Visits — School Supervisor{% endblock %}
+{% block sidebar %}{% include 'core/school/sidebar.html' %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h2 class="page-title">Physical Visits</h2><p class="page-sub">Schedule and manage site visits</p></div>
+  <button class="btn btn-primary" style="background:#10b981;" onclick="document.getElementById('visit-form').style.display=document.getElementById('visit-form').style.display==='none'?'block':'none'">+ Schedule Visit</button>
+</div>
+
+<div id="visit-form" style="display:none;">
+  <div class="card card-accent-green">
+    <div class="card-title">Schedule a Visit</div>
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}{% for e in form.non_field_errors %}<div class="alert alert-error">{{ e }}</div>{% endfor %}{% endif %}
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Student *</label>
+          <select name="student" class="form-control" required>
+            <option value="">— Select student —</option>
+            {% for s in students %}<option value="{{ s.id }}">{{ s.get_full_name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Visit Date *</label>
+          <input type="date" name="visit_date" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Visit Time *</label>
+          <input type="time" name="visit_time" class="form-control" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Purpose *</label>
+        <input type="text" name="purpose" class="form-control" placeholder="e.g. Mid-attachment evaluation" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <textarea name="notes" class="form-control" rows="2" placeholder="Additional notes..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" style="background:#10b981;">Schedule Visit</button>
+    </form>
+  </div>
+</div>
+
+{% for visit in visits %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+    <div>
+      <div style="font-weight:700;font-size:15px;">{{ visit.purpose }}</div>
+      <div style="font-size:13px;color:#64748b;margin-top:4px;">
+        👤 {{ visit.student.get_full_name }} &nbsp;·&nbsp; 🏢 {{ visit.student.student_profile.company }}
+      </div>
+      <div style="font-size:13px;color:#64748b;">📅 {{ visit.visit_date }} at {{ visit.visit_time }}</div>
+      {% if visit.notes %}<div style="font-size:12px;color:#94a3b8;margin-top:4px;">{{ visit.notes }}</div>{% endif %}
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+      <span class="chip chip-{{ visit.status }}">{{ visit.get_status_display }}</span>
+      {% if visit.status == 'scheduled' %}
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="complete_visit" value="{{ visit.id }}">
+        <button type="submit" class="btn btn-success btn-sm">Mark Complete</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% empty %}
+<div class="empty-state"><div class="empty-icon">📅</div>No visits scheduled yet.</div>
+{% endfor %}
+{% endblock %}

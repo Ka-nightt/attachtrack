@@ -1,0 +1,189 @@
+{% extends 'core/base.html' %}
+{% block title %}Logbook — Student{% endblock %}
+{% block sidebar %}{% include 'core/student/sidebar.html' %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">My Logbook</h2>
+    <p class="page-sub">{{ logs|length }} entries &nbsp;·&nbsp; Log your daily and weekly activities</p>
+  </div>
+  <button class="btn btn-primary" onclick="toggleForm()">+ New Entry</button>
+</div>
+
+<!-- New Entry Form -->
+<div id="log-form" style="display:none;">
+  <div class="card card-accent-blue">
+    <div class="card-title">Add Log Entry</div>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        {% for e in form.non_field_errors %}<div class="alert alert-error">{{ e }}</div>{% endfor %}
+      {% endif %}
+      <div class="form-group">
+        <label class="form-label">Activity Title *</label>
+        <input type="text" name="title" class="form-control" placeholder="What did you work on today?" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description *</label>
+        <textarea name="description" class="form-control" rows="5" placeholder="Describe your work in detail — tasks completed, skills learned, challenges faced..." required></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Entry Type</label>
+          <select name="entry_type" class="form-control">
+            <option value="daily">Daily Entry</option>
+            <option value="weekly">Weekly Summary</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Week Number</label>
+          <input type="number" name="week_number" class="form-control" value="1" min="1" max="52">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date</label>
+          <input type="date" name="date" class="form-control" value="{{ today }}">
+        </div>
+      </div>
+
+      <!-- File Upload Zone -->
+      <div class="form-group">
+        <label class="form-label">Evidence (Photos / Documents)</label>
+        <div class="upload-zone" id="upload-zone" onclick="document.getElementById('evidence-input').click()">
+          <div class="upload-zone-icon">📁</div>
+          <div class="upload-zone-text">Click or drag & drop files here</div>
+          <div class="upload-zone-sub">Images (JPG, PNG), PDF, Word, Excel — Max 10MB each</div>
+        </div>
+        <input type="file" id="evidence-input" name="evidence_files" multiple
+               accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.zip"
+               style="display:none;" onchange="showFiles(this.files)">
+        <div id="file-preview" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:8px;">
+        <button type="submit" class="btn btn-primary">Submit Entry</button>
+        <button type="button" class="btn btn-ghost" onclick="toggleForm()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Filter -->
+<div class="filter-row">
+  <a href="?status=all" class="filter-chip {% if status_filter == 'all' %}active{% endif %}">All ({{ logs|length }})</a>
+  <a href="?status=pending" class="filter-chip {% if status_filter == 'pending' %}active{% endif %}">⏳ Pending</a>
+  <a href="?status=approved" class="filter-chip {% if status_filter == 'approved' %}active{% endif %}">✅ Approved</a>
+  <a href="?status=rejected" class="filter-chip {% if status_filter == 'rejected' %}active{% endif %}">✕ Rejected</a>
+</div>
+
+<!-- Log Entries -->
+{% for log in logs %}
+<div class="log-card" style="border-left-color:{% if log.status == 'approved' %}#22c55e{% elif log.status == 'rejected' %}#ef4444{% else %}#f59e0b{% endif %};">
+  <div class="log-card-header">
+    <div>
+      <div class="log-title">{{ log.title }}</div>
+      <div class="log-meta">Week {{ log.week_number }} &nbsp;·&nbsp; {{ log.date }} &nbsp;·&nbsp; {{ log.get_entry_type_display }}</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      {% if log.rating %}
+      <span style="background:#fef3c7;color:#92400e;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:600;">⭐ {{ log.rating }}/5</span>
+      {% endif %}
+      <span class="chip chip-{{ log.status }}">{{ log.get_status_display }}</span>
+    </div>
+  </div>
+  <p class="log-desc">{{ log.description }}</p>
+
+  <!-- Evidence files -->
+  {% with files=log.evidence_files.all %}
+  {% if files %}
+  <div class="evidence-label">📎 Evidence ({{ files|length }} file{{ files|length|pluralize }})</div>
+  <div class="evidence-grid">
+    {% for f in files %}
+    {% if f.is_image %}
+    <div class="evidence-thumb" data-lightbox data-src="{{ f.file.url }}" data-name="{{ f.original_name }}" title="{{ f.original_name }}">
+      <img src="{{ f.file.url }}" alt="{{ f.original_name }}">
+    </div>
+    {% else %}
+    <div class="evidence-thumb" title="{{ f.original_name }}" style="flex-direction:column;gap:2px;">
+      <span class="evidence-icon">{{ f.file_icon }}</span>
+      <span style="font-size:9px;color:#94a3b8;text-align:center;padding:0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%;">{{ f.original_name|slice:":8" }}</span>
+    </div>
+    {% endif %}
+    {% endfor %}
+  </div>
+  <div style="margin-top:6px;">
+    {% for f in files %}
+    {% if not f.is_image %}
+    <a href="{{ f.file.url }}" download="{{ f.original_name }}" style="font-size:11px;color:#0ea5e9;margin-right:10px;">⬇ {{ f.original_name }}</a>
+    {% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  {% if log.supervisor_feedback %}
+  <div class="feedback-bubble">
+    <strong>💬 Supervisor Feedback:</strong> {{ log.supervisor_feedback }}
+    {% if log.reviewed_by %}<span style="font-size:11px;color:#94a3b8;margin-left:8px;">— {{ log.reviewed_by.get_full_name }}, {{ log.reviewed_at|date:"d M Y" }}</span>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% empty %}
+<div class="empty-state">
+  <div class="empty-icon">📭</div>
+  No log entries found. Click <strong>+ New Entry</strong> to start your logbook.
+</div>
+{% endfor %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleForm() {
+  const f = document.getElementById('log-form');
+  f.style.display = f.style.display === 'none' ? 'block' : 'none';
+}
+
+const zone = document.getElementById('upload-zone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragging'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('dragging'));
+zone.addEventListener('drop', e => {
+  e.preventDefault(); zone.classList.remove('dragging');
+  const input = document.getElementById('evidence-input');
+  const dt = new DataTransfer();
+  [...(input.files || []), ...e.dataTransfer.files].forEach(f => dt.items.add(f));
+  input.files = dt.files;
+  showFiles(input.files);
+});
+
+function showFiles(files) {
+  const preview = document.getElementById('file-preview');
+  preview.innerHTML = '';
+  [...files].forEach(f => {
+    const isImg = f.type.startsWith('image/');
+    const div = document.createElement('div');
+    div.style.cssText = 'display:flex;align-items:center;gap:10px;padding:8px 10px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:8px;';
+    if (isImg) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        div.innerHTML = `<img src="${e.target.result}" style="width:40px;height:40px;object-fit:cover;border-radius:6px;flex-shrink:0;">
+          <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}</div>
+          <div style="font-size:11px;color:#94a3b8;">${(f.size/1024).toFixed(1)} KB</div></div>`;
+      };
+      reader.readAsDataURL(f);
+    } else {
+      const icons = {pdf:'📄',doc:'📝',docx:'📝',xls:'📊',xlsx:'📊',ppt:'📑',pptx:'📑',zip:'🗜️'};
+      const ext = f.name.split('.').pop().toLowerCase();
+      div.innerHTML = `<div style="width:40px;height:40px;background:#f1f5f9;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">${icons[ext]||'📎'}</div>
+        <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}</div>
+        <div style="font-size:11px;color:#94a3b8;">${(f.size/1024).toFixed(1)} KB</div></div>`;
+    }
+    preview.appendChild(div);
+  });
+}
+
+// Set today's date
+const dateInput = document.querySelector('input[name="date"]');
+if (dateInput && !dateInput.value) {
+  dateInput.value = new Date().toISOString().split('T')[0];
+}
+</script>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends 'core/base.html' %}
+{% block title %}Dashboard — Student{% endblock %}
+{% block sidebar %}{% include 'core/student/sidebar.html' %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Welcome back, {{ request.user.first_name }} 👋</h2>
+    <p class="page-sub">{{ profile.company }} &nbsp;·&nbsp; {{ profile.department }}</p>
+  </div>
+  <div style="text-align:center;">
+    <svg width="60" height="60" viewBox="0 0 60 60">
+      <circle cx="30" cy="30" r="24" fill="none" stroke="#e2e8f0" stroke-width="6"/>
+      <circle cx="30" cy="30" r="24" fill="none" stroke="{% if progress >= 75 %}#22c55e{% elif progress >= 40 %}#f59e0b{% else %}#ef4444{% endif %}" stroke-width="6"
+        stroke-dasharray="{{ progress|floatformat:0 }} 100" stroke-dasharray="{% widthratio progress 100 150.796 %} 150.796"
+        stroke-linecap="round" transform="rotate(-90 30 30)"/>
+      <text x="30" y="35" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">{{ progress }}%</text>
+    </svg>
+    <div style="font-size:11px;color:#64748b;margin-top:2px;">Progress</div>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card" style="border-top:3px solid #0ea5e9;">
+    <div class="stat-icon">📖</div>
+    <div class="stat-value" style="color:#0ea5e9;">{{ total_logs }}</div>
+    <div class="stat-label">Total Logs</div>
+  </div>
+  <div class="stat-card" style="border-top:3px solid #22c55e;">
+    <div class="stat-icon">✅</div>
+    <div class="stat-value" style="color:#22c55e;">{{ approved_logs }}</div>
+    <div class="stat-label">Approved</div>
+  </div>
+  <div class="stat-card" style="border-top:3px solid #f59e0b;">
+    <div class="stat-icon">⏳</div>
+    <div class="stat-value" style="color:#f59e0b;">{{ pending_logs }}</div>
+    <div class="stat-label">Pending</div>
+  </div>
+  <div class="stat-card" style="border-top:3px solid #8b5cf6;">
+    <div class="stat-icon">🏢</div>
+    <div class="stat-value" style="color:#8b5cf6;">{{ confirmed_days }}</div>
+    <div class="stat-label">Days Confirmed</div>
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <div class="card-title">Recent Log Entries</div>
+    {% for log in recent_logs %}
+    <div class="list-item">
+      <div>
+        <div style="font-weight:600;font-size:14px;">{{ log.title }}</div>
+        <div style="font-size:12px;color:#64748b;">{{ log.date }}</div>
+      </div>
+      <span class="chip chip-{{ log.status }}">{{ log.get_status_display }}</span>
+    </div>
+    {% empty %}
+    <div class="empty-state"><div class="empty-icon">📭</div>No log entries yet.</div>
+    {% endfor %}
+    <div style="margin-top:12px;">
+      <a href="{% url 'student_logbook' %}" class="btn btn-primary btn-sm">View Logbook →</a>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-title">Attachment Info</div>
+      <div class="info-row"><span class="info-label">Company</span><span class="info-value">{{ profile.company }}</span></div>
+      <div class="info-row"><span class="info-label">Department</span><span class="info-value">{{ profile.department|default:"—" }}</span></div>
+      <div class="info-row"><span class="info-label">Start Date</span><span class="info-value">{{ profile.start_date|default:"—" }}</span></div>
+      <div class="info-row"><span class="info-label">End Date</span><span class="info-value">{{ profile.end_date|default:"—" }}</span></div>
+      <div class="info-row"><span class="info-label">Days Left</span><span class="info-value" style="color:{% if days_left < 14 %}#ef4444{% else %}#22c55e{% endif %};">{{ days_left }} days</span></div>
+      <div class="info-row"><span class="info-label">School Supervisor</span><span class="info-value">{{ profile.school_supervisor|default:"Not assigned" }}</span></div>
+      <div class="info-row"><span class="info-label">Industry Supervisor</span><span class="info-value">{{ profile.industry_supervisor|default:"Not assigned" }}</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Upcoming Visits</div>
+      {% for visit in upcoming_visits %}
+      <div class="list-item">
+        <div>
+          <div style="font-weight:600;font-size:13px;">{{ visit.purpose }}</div>
+          <div style="font-size:12px;color:#64748b;">{{ visit.visit_date }} at {{ visit.visit_time }}</div>
+        </div>
+        <span style="font-size:18px;">📅</span>
+      </div>
+      {% empty %}
+      <div class="empty-state" style="padding:12px;">No visits scheduled.</div>
+      {% endfor %}
+    </div>
+
+    {% if today_att %}
+    <div class="card card-accent-green">
+      <div class="card-title">Today's Attendance</div>
+      <div class="info-row"><span class="info-label">Check-In</span><span class="info-value">{{ today_att.check_in }}</span></div>
+      <div class="info-row"><span class="info-label">Check-Out</span><span class="info-value">{{ today_att.check_out|default:"Not yet" }}</span></div>
+      <div class="info-row"><span class="info-label">Confirmed</span><span class="info-value">{% if today_att.confirmed %}✅ Yes{% else %}⏳ Pending{% endif %}</span></div>
+    </div>
+    {% else %}
+    <div class="card" style="border-left:4px solid #f59e0b;">
+      <div style="font-size:13px;color:#92400e;">⚠️ You haven't checked in today.</div>
+      <a href="{% url 'student_attendance' %}" class="btn btn-primary btn-sm" style="margin-top:8px;">Mark Attendance →</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

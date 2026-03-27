@@ -1,0 +1,259 @@
+{% extends 'core/base.html' %} {% block title %}Register — Supervisor{% endblock
+%} {% block auth_content %}
+<style>
+  .auth-bg {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f172a, #1e3a5f, #0f172a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .auth-card {
+    background: #fff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+  }
+  .auth-header {
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+    padding: 24px;
+    text-align: center;
+    color: #fff;
+  }
+  .auth-body {
+    padding: 24px;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+</style>
+<div class="auth-bg">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div style="font-size: 32px; margin-bottom: 6px">👔</div>
+      <div style="font-size: 20px; font-weight: 800">
+        Supervisor Registration
+      </div>
+      <div style="font-size: 12px; opacity: 0.85">
+        School or Industry Supervisor
+      </div>
+    </div>
+    <div class="auth-body">
+      <form method="post">
+        {% csrf_token %} {% if form.non_field_errors %} {% for e in
+        form.non_field_errors %}
+        <div class="alert alert-error">{{ e }}</div>
+        {% endif %}
+
+        <div class="form-group">
+          <label class="form-label">Supervisor Type *</label>
+          <select name="role" class="form-control" id="role-select">
+            {% for val, label in form.role.field.choices %}
+            <option
+              value="{{ val }}"
+              {%
+              if
+              form.role.value=""
+              ="val"
+              %}selected{%
+              endif
+              %}
+            >
+              {{ label }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label"
+              >First Name *
+              <span style="color: #94a3b8; font-size: 10px"
+                >(include title e.g. Dr.)</span
+              ></label
+            >
+            <input
+              type="text"
+              name="first_name"
+              class="form-control"
+              placeholder="e.g. Dr. James"
+              value="{{ form.first_name.value|default:'' }}"
+              required
+            />
+            {% if form.first_name.errors %}
+            <div style="color: #dc2626; font-size: 11px">
+              {{ form.first_name.errors.0 }}
+            </div>
+            {% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name *</label>
+            <input
+              type="text"
+              name="last_name"
+              class="form-control"
+              placeholder="Last name"
+              value="{{ form.last_name.value|default:'' }}"
+              required
+            />
+            {% if form.last_name.errors %}
+            <div style="color: #dc2626; font-size: 11px">
+              {{ form.last_name.errors.0 }}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input
+            type="email"
+            name="email"
+            class="form-control"
+            placeholder="Email (optional)"
+            value="{{ form.email.value|default:'' }}"
+          />
+        </div>
+
+        <div id="dept-group">
+          <div class="form-group">
+            <label class="form-label"
+              >Department <span style="color: #ef4444">*</span></label
+            >
+            <input
+              type="text"
+              name="department"
+              class="form-control"
+              placeholder="e.g. Computer Science"
+              list="department-list"
+              autocomplete="off"
+              value="{{ form.department.value|default:'' }}"
+            />
+            <datalist id="department-list">
+              {% for dept in departments %}
+              <option value="{{ dept.name }}"></option>
+              {% endfor %}
+            </datalist>
+            <div style="font-size: 11px; color: #94a3b8; margin-top: 3px">
+              Choose from list or type your own
+            </div>
+            {% if form.department.errors %}
+            <div style="color: #dc2626; font-size: 11px">
+              {{ form.department.errors.0 }}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div id="company-group" style="display: none">
+          <div class="form-group">
+            <label class="form-label"
+              >Company <span style="color: #ef4444">*</span></label
+            >
+            <input
+              type="text"
+              name="company"
+              class="form-control"
+              placeholder="Company name"
+              value="{{ form.company.value|default:'' }}"
+            />
+            {% if form.company.errors %}
+            <div style="color: #dc2626; font-size: 11px">
+              {{ form.company.errors.0 }}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Position / Title</label>
+            <input
+              type="text"
+              name="position"
+              class="form-control"
+              placeholder="Job title"
+              value="{{ form.position.value|default:'' }}"
+            />
+          </div>
+          <div class="form-group" id="empid-group">
+            <label class="form-label">Staff / Employee ID</label>
+            <input
+              type="text"
+              name="employee_id"
+              class="form-control"
+              placeholder="Optional"
+              value="{{ form.employee_id.value|default:'' }}"
+            />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Password *</label>
+            <input
+              type="password"
+              name="password"
+              class="form-control"
+              placeholder="Create password"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm Password *</label>
+            <input
+              type="password"
+              name="password2"
+              class="form-control"
+              placeholder="Repeat password"
+              required
+            />
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+          style="
+            width: 100%;
+            padding: 11px;
+            margin-top: 4px;
+            background: #8b5cf6;
+          "
+        >
+          Create Account
+        </button>
+      </form>
+      <div
+        style="
+          text-align: center;
+          margin-top: 14px;
+          font-size: 12px;
+          color: #64748b;
+        "
+      >
+        Already registered? <a href="{% url 'login' %}">Sign in</a>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  function toggleFields() {
+    const role = document.getElementById("role-select").value;
+    const isSchool = role === "school_supervisor";
+    document.getElementById("dept-group").style.display = isSchool
+      ? ""
+      : "none";
+    document.getElementById("company-group").style.display = isSchool
+      ? "none"
+      : "";
+  }
+  document
+    .getElementById("role-select")
+    .addEventListener("change", toggleFields);
+  toggleFields();
+</script>
+{% endblock %}{% endblock %}

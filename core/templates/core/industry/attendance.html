@@ -1,0 +1,58 @@
+{% extends 'core/base.html' %}
+{% block title %}Confirm Attendance — Industry Supervisor{% endblock %}
+{% block sidebar %}{% include 'core/industry/sidebar.html' %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Confirm Attendance</h2>
+    <p class="page-sub">Verify student check-in and check-out records</p>
+  </div>
+</div>
+
+<div class="card">
+  {% if attendance %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Student</th><th>Date</th><th>Check-In</th><th>Check-Out</th><th>Status</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for record in attendance %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="avatar" style="background:#8b5cf6;width:28px;height:28px;font-size:11px;">{{ record.student.get_full_name|slice:":2"|upper }}</div>
+              <div>
+                <div style="font-weight:600;font-size:13px;">{{ record.student.get_full_name }}</div>
+                <div style="font-size:11px;color:#94a3b8;">{{ record.student.student_profile.reg_number }}</div>
+              </div>
+            </div>
+          </td>
+          <td>{{ record.date }}</td>
+          <td>{{ record.check_in|default:"—" }}</td>
+          <td>{{ record.check_out|default:"—" }}</td>
+          <td>
+            {% if record.confirmed %}<span class="chip chip-approved">✅ Confirmed</span>
+            {% else %}<span class="chip chip-pending">⏳ Pending</span>{% endif %}
+          </td>
+          <td>
+            {% if not record.confirmed %}
+            <form method="post" style="display:inline;">
+              {% csrf_token %}
+              <input type="hidden" name="att_id" value="{{ record.id }}">
+              <button type="submit" class="btn btn-success btn-sm">Confirm</button>
+            </form>
+            {% else %}
+            <span style="font-size:11px;color:#94a3b8;">{{ record.confirmed_at|date:"d M Y" }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><div class="empty-icon">📭</div>No attendance records to confirm.</div>
+  {% endif %}
+</div>
+{% endblock %}

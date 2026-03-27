@@ -1,0 +1,91 @@
+{% extends 'core/base.html' %}
+{% block title %}Report — Student{% endblock %}
+{% block sidebar %}{% include 'core/student/sidebar.html' %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Attachment Report</h2>
+    <p class="page-sub">Your complete attachment summary</p>
+  </div>
+  <button class="btn btn-primary" onclick="window.print()">🖨 Print Report</button>
+</div>
+
+<div class="two-col">
+  <div class="card card-accent-blue">
+    <div class="card-title">Student Details</div>
+    <div class="info-row"><span class="info-label">Full Name</span><span class="info-value">{{ request.user.get_full_name }}</span></div>
+    <div class="info-row"><span class="info-label">Registration No.</span><span class="info-value">{{ profile.reg_number }}</span></div>
+    <div class="info-row"><span class="info-label">Department</span><span class="info-value">{{ profile.department|default:"—" }}</span></div>
+    <div class="info-row"><span class="info-label">Company</span><span class="info-value">{{ profile.company }}</span></div>
+    <div class="info-row"><span class="info-label">Start Date</span><span class="info-value">{{ profile.start_date|default:"—" }}</span></div>
+    <div class="info-row"><span class="info-label">End Date</span><span class="info-value">{{ profile.end_date|default:"—" }}</span></div>
+    <div class="info-row"><span class="info-label">Progress</span>
+      <span class="info-value" style="color:{% if progress >= 75 %}#22c55e{% elif progress >= 40 %}#f59e0b{% else %}#ef4444{% endif %};">{{ progress }}%</span>
+    </div>
+    <div class="info-row"><span class="info-label">Days Left</span><span class="info-value">{{ days_left }}</span></div>
+    <div class="info-row"><span class="info-label">School Supervisor</span><span class="info-value">{{ profile.school_supervisor|default:"Not assigned" }}</span></div>
+    <div class="info-row"><span class="info-label">Industry Supervisor</span><span class="info-value">{{ profile.industry_supervisor|default:"Not assigned" }}</span></div>
+  </div>
+
+  <div class="card card-accent-green">
+    <div class="card-title">Performance Summary</div>
+    <div class="info-row"><span class="info-label">Total Log Entries</span><span class="info-value">{{ total_logs }}</span></div>
+    <div class="info-row"><span class="info-label">Approved Entries</span><span class="info-value" style="color:#22c55e;">{{ approved_logs }}</span></div>
+    <div class="info-row"><span class="info-label">Pending Entries</span><span class="info-value" style="color:#f59e0b;">{{ pending_logs }}</span></div>
+    <div class="info-row"><span class="info-label">Average Rating</span>
+      <span class="info-value">{% if avg_rating %}⭐ {{ avg_rating }}/5{% else %}—{% endif %}</span>
+    </div>
+    <div class="info-row"><span class="info-label">Attendance Days</span><span class="info-value">{{ total_days }}</span></div>
+    <div class="info-row"><span class="info-label">Confirmed Days</span><span class="info-value" style="color:#22c55e;">{{ confirmed_days }}</span></div>
+    <div class="info-row"><span class="info-label">Supervisor Feedback</span><span class="info-value">{{ feedback|length }}</span></div>
+
+    <div style="margin-top:14px;">
+      <div style="font-size:12px;color:#64748b;margin-bottom:6px;">Attachment Progress</div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" style="width:{{ progress }}%;background:{% if progress >= 75 %}#22c55e{% elif progress >= 40 %}#f59e0b{% else %}#ef4444{% endif %};"></div>
+      </div>
+      <div style="font-size:11px;color:#94a3b8;margin-top:4px;">{{ progress }}% completed</div>
+    </div>
+  </div>
+</div>
+
+<div class="card card-accent-purple">
+  <div class="card-title">Supervisor Feedback Received</div>
+  {% for fb in feedback %}
+  <div class="feedback-bubble feedback-bubble-{% if fb.feedback_type == 'school' %}school{% else %}industry{% endif %}" style="margin-bottom:8px;">
+    <div style="font-weight:700;font-size:12px;margin-bottom:4px;">
+      {% if fb.feedback_type == 'school' %}🏫{% else %}🏢{% endif %} {{ fb.from_user.get_full_name }} · {{ fb.created_at|date:"d M Y" }}
+    </div>
+    <div>{{ fb.message }}</div>
+  </div>
+  {% empty %}
+  <div class="empty-state" style="padding:12px;">No feedback received yet.</div>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <div class="card-title">All Log Entries</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Date</th><th>Week</th><th>Title</th><th>Type</th><th>Status</th><th>Rating</th></tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td style="color:#94a3b8;">{{ forloop.counter }}</td>
+          <td>{{ log.date }}</td>
+          <td>{{ log.week_number }}</td>
+          <td style="font-weight:600;">{{ log.title }}</td>
+          <td>{{ log.get_entry_type_display }}</td>
+          <td><span class="chip chip-{{ log.status }}">{{ log.get_status_display }}</span></td>
+          <td>{% if log.rating %}⭐ {{ log.rating }}/5{% else %}—{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:20px;">No entries.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

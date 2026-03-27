@@ -1,0 +1,35 @@
+{% load static %}
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <span class="sidebar-brand-icon">📋</span>
+    <div>
+      <div class="sidebar-brand-text">AttachTrack</div>
+      <div class="sidebar-brand-sub">Industry Portal</div>
+    </div>
+  </div>
+  <div class="sidebar-user">
+    <div class="sidebar-avatar" style="background:#8b5cf6;">{{ request.user.get_full_name|slice:":2"|upper }}</div>
+    <div>
+      <div class="sidebar-name">{{ request.user.get_full_name }}</div>
+      <span class="sidebar-role" style="background:#8b5cf622;color:#8b5cf6;">Industry Supervisor</span>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="{% url 'industry_dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'industry_dashboard' %}active{% endif %}" style="{% if request.resolver_match.url_name == 'industry_dashboard' %}border-left-color:#8b5cf6;{% endif %}">
+      <span class="nav-icon">🏠</span> Overview
+    </a>
+    <a href="{% url 'industry_logs' %}" class="nav-item {% if 'industry_log' in request.resolver_match.url_name %}active{% endif %}" style="{% if 'industry_log' in request.resolver_match.url_name %}border-left-color:#8b5cf6;{% endif %}">
+      <span class="nav-icon">📖</span> Student Logs
+    </a>
+    <a href="{% url 'industry_attendance' %}" class="nav-item {% if request.resolver_match.url_name == 'industry_attendance' %}active{% endif %}" style="{% if request.resolver_match.url_name == 'industry_attendance' %}border-left-color:#8b5cf6;{% endif %}">
+      <span class="nav-icon">✅</span> Confirm Attendance
+    </a>
+    <a href="{% url 'industry_feedback' %}" class="nav-item {% if request.resolver_match.url_name == 'industry_feedback' %}active{% endif %}" style="{% if request.resolver_match.url_name == 'industry_feedback' %}border-left-color:#8b5cf6;{% endif %}">
+      <span class="nav-icon">💬</span> Give Feedback
+    </a>
+  </nav>
+  <form method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="sidebar-logout">← Sign Out</button>
+  </form>
+</aside>

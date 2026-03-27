@@ -1,0 +1,38 @@
+{% load static %}
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <span class="sidebar-brand-icon">📋</span>
+    <div>
+      <div class="sidebar-brand-text">AttachTrack</div>
+      <div class="sidebar-brand-sub">School Portal</div>
+    </div>
+  </div>
+  <div class="sidebar-user">
+    <div class="sidebar-avatar" style="background:#10b981;">{{ request.user.get_full_name|slice:":2"|upper }}</div>
+    <div>
+      <div class="sidebar-name">{{ request.user.get_full_name }}</div>
+      <span class="sidebar-role" style="background:#10b98122;color:#10b981;">School Supervisor</span>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="{% url 'school_dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'school_dashboard' %}active{% endif %}" style="{% if request.resolver_match.url_name == 'school_dashboard' %}border-left-color:#10b981;{% endif %}">
+      <span class="nav-icon">🏠</span> Overview
+    </a>
+    <a href="{% url 'school_students' %}" class="nav-item {% if 'school_student' in request.resolver_match.url_name %}active{% endif %}" style="{% if 'school_student' in request.resolver_match.url_name %}border-left-color:#10b981;{% endif %}">
+      <span class="nav-icon">👥</span> My Students
+    </a>
+    <a href="{% url 'school_analytics' %}" class="nav-item {% if request.resolver_match.url_name == 'school_analytics' %}active{% endif %}" style="{% if request.resolver_match.url_name == 'school_analytics' %}border-left-color:#10b981;{% endif %}">
+      <span class="nav-icon">📊</span> Analytics
+    </a>
+    <a href="{% url 'school_visits' %}" class="nav-item {% if request.resolver_match.url_name == 'school_visits' %}active{% endif %}" style="{% if request.resolver_match.url_name == 'school_visits' %}border-left-color:#10b981;{% endif %}">
+      <span class="nav-icon">📅</span> Visits
+    </a>
+    <a href="{% url 'school_feedback' %}" class="nav-item {% if request.resolver_match.url_name == 'school_feedback' %}active{% endif %}" style="{% if request.resolver_match.url_name == 'school_feedback' %}border-left-color:#10b981;{% endif %}">
+      <span class="nav-icon">💬</span> Feedback
+    </a>
+  </nav>
+  <form method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="sidebar-logout">← Sign Out</button>
+  </form>
+</aside>

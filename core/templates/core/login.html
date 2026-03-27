@@ -1,0 +1,83 @@
+{% extends 'core/base.html' %}
+{% block title %}Sign In — AttachTrack{% endblock %}
+{% block auth_content %}
+<style>
+.auth-bg { min-height:100vh; background:linear-gradient(135deg,#0f172a,#1e3a5f,#0f172a); display:flex; align-items:center; justify-content:center; padding:20px; }
+.auth-card { background:#fff; border-radius:16px; width:100%; max-width:440px; box-shadow:0 25px 60px rgba(0,0,0,0.4); overflow:hidden; }
+.auth-header { background:linear-gradient(135deg,#0ea5e9,#2563eb); padding:28px 24px; text-align:center; color:#fff; }
+.auth-logo { font-size:40px; margin-bottom:8px; }
+.auth-title { font-size:22px; font-weight:800; margin-bottom:4px; }
+.auth-sub { font-size:13px; opacity:0.85; }
+.auth-body { padding:24px; }
+.role-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:18px; }
+.role-btn { padding:10px 6px; border:2px solid #e2e8f0; border-radius:10px; background:#f8fafc; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:12px; font-weight:600; color:#64748b; transition:all 0.15s; }
+.role-btn.active { border-color:#0ea5e9; background:#e0f2fe; color:#0ea5e9; }
+.auth-links { text-align:center; margin-top:16px; font-size:12px; color:#64748b; }
+.auth-links a { color:#0ea5e9; }
+.demo-hint { background:#f0f9ff; border-radius:8px; padding:10px 12px; font-size:11px; color:#0369a1; margin-top:14px; line-height:1.6; }
+</style>
+<div class="auth-bg">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logo">📋</div>
+      <div class="auth-title">Sign In to AttachTrack</div>
+      <div class="auth-sub">Internship & Attachment Monitoring</div>
+    </div>
+    <div class="auth-body">
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label">Login As</label>
+          <div class="role-grid">
+            {% for val, label in form.role.field.choices %}
+            <label class="role-btn {% if form.role.value == val or forloop.first and not form.role.value %}active{% endif %}" onclick="setRole('{{ val }}')">
+              <input type="radio" name="role" value="{{ val }}" style="display:none" {% if form.role.value == val %}checked{% endif %}>
+              <span>{% if val == 'student' %}🎓{% elif val == 'school_supervisor' %}🏫{% elif val == 'industry_supervisor' %}🏢{% else %}⚙️{% endif %}</span>
+              <span>{{ label }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="id-label">Registration Number / Full Name</label>
+          <input type="text" name="identifier" class="form-control" placeholder="Reg. No. or First Last Name" value="{{ form.identifier.value|default:'' }}" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" name="password" class="form-control" placeholder="Enter your password" required>
+        </div>
+        {% if messages %}
+          {% for msg in messages %}
+            <div class="alert alert-error">{{ msg }}</div>
+          {% endfor %}
+        {% endif %}
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:4px;padding:11px;">Sign In →</button>
+      </form>
+      <div class="auth-links">
+        <p>New student? <a href="{% url 'register_student' %}">Register here</a></p>
+        <p style="margin-top:4px;">Supervisor? <a href="{% url 'register_supervisor' %}">Create account</a> · <a href="{% url 'register_admin' %}">Admin</a></p>
+      </div>
+      <div class="demo-hint">
+        <strong>Login format:</strong><br>
+        Students: use Registration Number (e.g. COM/0002/22)<br>
+        Others: use Full Name (e.g. Dr. James Kariuki)
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function setRole(val) {
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`input[value="${val}"]`).parentElement.classList.add('active');
+  document.querySelector(`input[value="${val}"]`).checked = true;
+  const lbl = document.getElementById('id-label');
+  lbl.textContent = val === 'student' ? 'Registration Number' : 'Full Name (First Last)';
+}
+document.querySelectorAll('.role-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.role-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends 'core/base.html' %}
+{% block title %}Attendance — Student{% endblock %}
+{% block sidebar %}{% include 'core/student/sidebar.html' %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Attendance</h2>
+    <p class="page-sub">Track your daily check-ins and check-outs</p>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card" style="border-top:3px solid #0ea5e9;">
+    <div class="stat-icon">📅</div>
+    <div class="stat-value" style="color:#0ea5e9;">{{ total_days }}</div>
+    <div class="stat-label">Total Days</div>
+  </div>
+  <div class="stat-card" style="border-top:3px solid #22c55e;">
+    <div class="stat-icon">✅</div>
+    <div class="stat-value" style="color:#22c55e;">{{ confirmed_days }}</div>
+    <div class="stat-label">Confirmed</div>
+  </div>
+  <div class="stat-card" style="border-top:3px solid #f59e0b;">
+    <div class="stat-icon">⏳</div>
+    <div class="stat-value" style="color:#f59e0b;">{{ pending_days }}</div>
+    <div class="stat-label">Pending Confirmation</div>
+  </div>
+</div>
+
+<!-- Today's card -->
+<div class="card card-accent-blue">
+  <div class="card-title">Today — {% now "d M Y" %}</div>
+  {% if today_att %}
+    <div class="att-row"><span class="info-label">Check-In Time</span><strong>{{ today_att.check_in }}</strong></div>
+    <div class="att-row"><span class="info-label">Check-Out Time</span><strong>{{ today_att.check_out|default:"Not yet checked out" }}</strong></div>
+    <div class="att-row"><span class="info-label">Status</span>
+      {% if today_att.confirmed %}<span class="chip chip-approved">✅ Confirmed</span>
+      {% else %}<span class="chip chip-pending">⏳ Awaiting Confirmation</span>{% endif %}
+    </div>
+    {% if today_att.confirmed_by %}
+    <div class="att-row"><span class="info-label">Confirmed By</span><strong>{{ today_att.confirmed_by.get_full_name }}</strong></div>
+    {% endif %}
+    {% if not today_att.check_out %}
+    <form method="post" style="margin-top:14px;">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="checkout">
+      <button type="submit" class="btn btn-success">🕔 Mark Check-Out</button>
+    </form>
+    {% endif %}
+  {% else %}
+    <p style="color:#64748b;margin-bottom:14px;font-size:13px;">You haven't checked in today. Mark your attendance to begin your working day.</p>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="checkin">
+      <button type="submit" class="btn btn-primary">🕐 Mark Check-In</button>
+    </form>
+  {% endif %}
+</div>
+
+<!-- Attendance history -->
+<div class="card">
+  <div class="card-title">Attendance History</div>
+  {% if attendance %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th><th>Check-In</th><th>Check-Out</th><th>Hours</th><th>Status</th><th>Confirmed By</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in attendance %}
+        <tr>
+          <td>{{ record.date }}</td>
+          <td>{{ record.check_in|default:"—" }}</td>
+          <td>{{ record.check_out|default:"—" }}</td>
+          <td style="color:#64748b;">
+            {% if record.check_in and record.check_out %}
+              <span style="font-size:12px;">{{ record.check_in }} – {{ record.check_out }}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if record.confirmed %}<span class="chip chip-approved">✅ Confirmed</span>
+            {% else %}<span class="chip chip-pending">⏳ Pending</span>{% endif %}
+          </td>
+          <td style="font-size:12px;">{{ record.confirmed_by.get_full_name|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><div class="empty-icon">📭</div>No attendance records yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

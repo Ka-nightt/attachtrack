@@ -1,0 +1,57 @@
+{% extends 'core/base.html' %}
+{% block title %}Dashboard — School Supervisor{% endblock %}
+{% block sidebar %}{% include 'core/school/sidebar.html' %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">School Supervisor Panel</h2>
+    <p class="page-sub">{{ request.user.get_full_name }} &nbsp;·&nbsp;
+      {% if request.user.school_supervisor_profile %}{{ request.user.school_supervisor_profile.department }}{% endif %}
+    </p>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card" style="border-top:3px solid #10b981;">
+    <div class="stat-icon">👥</div><div class="stat-value" style="color:#10b981;">{{ student_count }}</div><div class="stat-label">My Students</div>
+  </div>
+  <div class="stat-card" style="border-top:3px solid #0ea5e9;">
+    <div class="stat-icon">📖</div><div class="stat-value" style="color:#0ea5e9;">{{ total_logs }}</div><div class="stat-label">Total Logs</div>
+  </div>
+  <div class="stat-card" style="border-top:3px solid #22c55e;">
+    <div class="stat-icon">✅</div><div class="stat-value" style="color:#22c55e;">{{ approved_logs }}</div><div class="stat-label">Approved</div>
+  </div>
+  <div class="stat-card" style="border-top:3px solid #8b5cf6;">
+    <div class="stat-icon">📅</div><div class="stat-value" style="color:#8b5cf6;">{{ scheduled_visits }}</div><div class="stat-label">Scheduled Visits</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Student Progress Overview</div>
+  {% for student in students %}
+  <div style="margin-bottom:18px;">
+    <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+      <div>
+        <span style="font-weight:700;font-size:14px;">{{ student.get_full_name }}</span>
+        <span style="color:#94a3b8;font-size:12px;margin-left:6px;">{{ student.student_profile.reg_number }}</span>
+      </div>
+      <div style="text-align:right;">
+        <span style="font-weight:700;color:{% if student.student_profile.progress_percent >= 75 %}#22c55e{% elif student.student_profile.progress_percent >= 40 %}#f59e0b{% else %}#ef4444{% endif %};">
+          {{ student.student_profile.progress_percent }}%
+        </span>
+        <span style="font-size:11px;color:#94a3b8;margin-left:6px;">{{ student.student_profile.days_left }} days left</span>
+      </div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" style="width:{{ student.student_profile.progress_percent }}%;background:{% if student.student_profile.progress_percent >= 75 %}#22c55e{% elif student.student_profile.progress_percent >= 40 %}#f59e0b{% else %}#ef4444{% endif %};"></div>
+    </div>
+    <div style="font-size:11px;color:#94a3b8;margin-top:2px;">{{ student.student_profile.company }}</div>
+  </div>
+  {% empty %}
+  <div class="empty-state"><div class="empty-icon">👥</div>No students assigned yet.</div>
+  {% endfor %}
+  {% if students %}
+  <a href="{% url 'school_students' %}" class="btn btn-primary btn-sm" style="background:#10b981;">View All Students →</a>
+  {% endif %}
+</div>
+{% endblock %}

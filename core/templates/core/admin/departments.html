@@ -1,0 +1,45 @@
+{% extends 'core/base.html' %}
+{% block title %}Departments — Admin{% endblock %}
+{% block sidebar %}{% include 'core/admin/sidebar.html' %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Departments</h2>
+    <p class="page-sub">Manage academic departments</p>
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card card-accent-orange">
+    <div class="card-title">Add New Department</div>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Department Name *</label>
+        <input type="text" name="name" class="form-control" placeholder="e.g. Computer Science" required
+               value="{{ form.name.value|default:'' }}">
+        {% if form.name.errors %}<div style="color:#dc2626;font-size:11px;margin-top:3px;">{{ form.name.errors.0 }}</div>{% endif %}
+      </div>
+      <button type="submit" class="btn btn-primary" style="background:#f59e0b;">Add Department</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-title">All Departments ({{ departments|length }})</div>
+    {% for dept in departments %}
+    <div class="list-item">
+      <div>
+        <div style="font-weight:700;font-size:14px;">{{ dept.name }}</div>
+        <div style="font-size:12px;color:#94a3b8;">{{ dept.student_count }} student{{ dept.student_count|pluralize }}</div>
+      </div>
+      <span style="font-size:22px;">🏛️</span>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+      <div class="empty-icon">🏛️</div>
+      No departments yet. Add one to get started.
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

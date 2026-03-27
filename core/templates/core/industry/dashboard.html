@@ -1,0 +1,65 @@
+{% extends 'core/base.html' %}
+{% block title %}Dashboard — Industry Supervisor{% endblock %}
+{% block sidebar %}{% include 'core/industry/sidebar.html' %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Industry Supervisor Panel</h2>
+    <p class="page-sub">{{ request.user.get_full_name }} &nbsp;·&nbsp;
+      {% if request.user.industry_supervisor_profile %}{{ request.user.industry_supervisor_profile.company }}{% endif %}
+    </p>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card" style="border-top:3px solid #8b5cf6;">
+    <div class="stat-icon">👥</div>
+    <div class="stat-value" style="color:#8b5cf6;">{{ students|length }}</div>
+    <div class="stat-label">My Students</div>
+  </div>
+  <div class="stat-card" style="border-top:3px solid #0ea5e9;">
+    <div class="stat-icon">📖</div>
+    <div class="stat-value" style="color:#0ea5e9;">{{ total_logs }}</div>
+    <div class="stat-label">Total Logs</div>
+  </div>
+  <div class="stat-card" style="border-top:3px solid #f59e0b;">
+    <div class="stat-icon">⏳</div>
+    <div class="stat-value" style="color:#f59e0b;">{{ pending_logs }}</div>
+    <div class="stat-label">Pending Review</div>
+  </div>
+  <div class="stat-card" style="border-top:3px solid #ef4444;">
+    <div class="stat-icon">📅</div>
+    <div class="stat-value" style="color:#ef4444;">{{ pending_attendance }}</div>
+    <div class="stat-label">Unconfirmed Attendance</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">My Students</div>
+  {% for student in students %}
+  <div class="list-item">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="avatar" style="background:#8b5cf6;">{{ student.get_full_name|slice:":2"|upper }}</div>
+      <div>
+        <div style="font-weight:700;">{{ student.get_full_name }}</div>
+        <div style="font-size:12px;color:#64748b;">{{ student.student_profile.reg_number }} &nbsp;·&nbsp; {{ student.student_profile.department }}</div>
+      </div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-weight:700;font-size:14px;color:{% if student.student_profile.progress_percent >= 75 %}#22c55e{% elif student.student_profile.progress_percent >= 40 %}#f59e0b{% else %}#ef4444{% endif %};">
+        {{ student.student_profile.progress_percent }}%
+      </div>
+      <div style="font-size:11px;color:#94a3b8;">{{ student.student_profile.days_left }} days left</div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="empty-state"><div class="empty-icon">👥</div>No students assigned yet. Ask the admin to assign students to you.</div>
+  {% endfor %}
+  {% if students %}
+  <div style="margin-top:12px;">
+    <a href="{% url 'industry_logs' %}" class="btn btn-primary btn-sm">Review Logs →</a>
+    <a href="{% url 'industry_attendance' %}" class="btn btn-ghost btn-sm" style="margin-left:8px;">Confirm Attendance →</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'core/base.html' %}
+{% block title %}Supervisors — Admin{% endblock %}
+{% block sidebar %}{% include 'core/admin/sidebar.html' %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Supervisors</h2>
+    <p class="page-sub">All registered supervisors</p>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <a href="{% url 'register_supervisor' %}" class="btn btn-primary" style="background:#8b5cf6;">+ Add Supervisor</a>
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <div class="card-title" style="color:#10b981;">🏫 School Supervisors ({{ school_sups|length }})</div>
+    {% for sup in school_sups %}
+    <div class="list-item">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="avatar" style="background:#10b981;">{{ sup.get_full_name|slice:":2"|upper }}</div>
+        <div>
+          <div style="font-weight:700;font-size:13px;">{{ sup.get_full_name }}</div>
+          <div style="font-size:11px;color:#94a3b8;">
+            {% if sup.school_supervisor_profile.department %}{{ sup.school_supervisor_profile.department }}{% endif %}
+            {% if sup.school_supervisor_profile.employee_id %} · ID: {{ sup.school_supervisor_profile.employee_id }}{% endif %}
+          </div>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:13px;font-weight:700;color:#10b981;">{{ sup.school_students.count }}</div>
+        <div style="font-size:10px;color:#94a3b8;">students</div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="empty-state" style="padding:12px;">No school supervisors registered. <a href="{% url 'register_supervisor' %}">Register one</a></div>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="color:#8b5cf6;">🏢 Industry Supervisors ({{ industry_sups|length }})</div>
+    {% for sup in industry_sups %}
+    <div class="list-item">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="avatar" style="background:#8b5cf6;">{{ sup.get_full_name|slice:":2"|upper }}</div>
+        <div>
+          <div style="font-weight:700;font-size:13px;">{{ sup.get_full_name }}</div>
+          <div style="font-size:11px;color:#94a3b8;">
+            {% if sup.industry_supervisor_profile.company %}{{ sup.industry_supervisor_profile.company }}{% endif %}
+            {% if sup.industry_supervisor_profile.position %} · {{ sup.industry_supervisor_profile.position }}{% endif %}
+          </div>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:13px;font-weight:700;color:#8b5cf6;">{{ sup.industry_students.count }}</div>
+        <div style="font-size:10px;color:#94a3b8;">students</div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="empty-state" style="padding:12px;">No industry supervisors registered. <a href="{% url 'register_supervisor' %}">Register one</a></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

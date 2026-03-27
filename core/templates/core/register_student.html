@@ -1,0 +1,211 @@
+{% extends 'core/base.html' %} {% block title %}Register — Student{% endblock %}
+{% block auth_content %}
+<style>
+  .auth-bg {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f172a, #1e3a5f, #0f172a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .auth-card {
+    background: #fff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+  }
+  .auth-header {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    padding: 24px;
+    text-align: center;
+    color: #fff;
+  }
+  .auth-body {
+    padding: 24px;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+</style>
+<div class="auth-bg">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div style="font-size: 32px; margin-bottom: 6px">🎓</div>
+      <div style="font-size: 20px; font-weight: 800">Student Registration</div>
+      <div style="font-size: 12px; opacity: 0.85">
+        AttachTrack · Internship System
+      </div>
+    </div>
+    <div class="auth-body">
+      <form method="post">
+        {% csrf_token %} {% if form.non_field_errors %} {% for e in
+        form.non_field_errors %}
+        <div class="alert alert-error">{{ e }}</div>
+        {% endfor %} {% endif %}
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">First Name *</label>
+            <input
+              type="text"
+              name="first_name"
+              class="form-control"
+              placeholder="First name"
+              value="{{ form.first_name.value|default:'' }}"
+              required
+            />
+            {% if form.first_name.errors %}
+            <div style="color: #dc2626; font-size: 11px; margin-top: 3px">
+              {{ form.first_name.errors.0 }}
+            </div>
+            {% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name *</label>
+            <input
+              type="text"
+              name="last_name"
+              class="form-control"
+              placeholder="Last name"
+              value="{{ form.last_name.value|default:'' }}"
+              required
+            />
+            {% if form.last_name.errors %}
+            <div style="color: #dc2626; font-size: 11px; margin-top: 3px">
+              {{ form.last_name.errors.0 }}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Registration Number *</label>
+          <input
+            type="text"
+            name="reg_number"
+            class="form-control"
+            placeholder="e.g. COM/0002/22"
+            value="{{ form.reg_number.value|default:'' }}"
+            required
+          />
+          {% if form.reg_number.errors %}
+          <div style="color: #dc2626; font-size: 11px; margin-top: 3px">
+            {{ form.reg_number.errors.0 }}
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Department</label>
+            <input
+              type="text"
+              name="department"
+              class="form-control"
+              placeholder="e.g. Computer Science"
+              list="department-list"
+              autocomplete="off"
+              value="{{ form.department.value|default:'' }}"
+            />
+            <datalist id="department-list">
+              {% for dept in departments %}
+              <option value="{{ dept.name }}"></option>
+              {% endfor %}
+            </datalist>
+            <div style="font-size: 11px; color: #94a3b8; margin-top: 3px">
+              Choose from list or type your own
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Company / Organisation *</label>
+            <input
+              type="text"
+              name="company"
+              class="form-control"
+              placeholder="Attachment company"
+              value="{{ form.company.value|default:'' }}"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Company Address</label>
+          <input
+            type="text"
+            name="company_address"
+            class="form-control"
+            placeholder="Company address (optional)"
+            value="{{ form.company_address.value|default:'' }}"
+          />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Start Date *</label>
+            <input
+              type="date"
+              name="start_date"
+              class="form-control"
+              value="{{ form.start_date.value|default:'' }}"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">End Date *</label>
+            <input
+              type="date"
+              name="end_date"
+              class="form-control"
+              value="{{ form.end_date.value|default:'' }}"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Password *</label>
+            <input
+              type="password"
+              name="password"
+              class="form-control"
+              placeholder="Create password"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm Password *</label>
+            <input
+              type="password"
+              name="password2"
+              class="form-control"
+              placeholder="Repeat password"
+              required
+            />
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+          style="width: 100%; padding: 11px; margin-top: 4px"
+        >
+          Create Account
+        </button>
+      </form>
+      <div
+        style="
+          text-align: center;
+          margin-top: 14px;
+          font-size: 12px;
+          color: #64748b;
+        "
+      >
+        Already registered? <a href="{% url 'login' %}">Sign in</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

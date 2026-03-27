@@ -1,0 +1,97 @@
+{% extends 'core/base.html' %}
+{% block title %}Admin Dashboard — AttachTrack{% endblock %}
+{% block sidebar %}{% include 'core/admin/sidebar.html' %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Admin Dashboard</h2>
+    <p class="page-sub">System-wide monitoring and management</p>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card" style="border-top:3px solid #0ea5e9;">
+    <div class="stat-icon">🎓</div>
+    <div class="stat-value" style="color:#0ea5e9;">{{ total_students }}</div>
+    <div class="stat-label">Total Students</div>
+  </div>
+  <div class="stat-card" style="border-top:3px solid #10b981;">
+    <div class="stat-icon">🏫</div>
+    <div class="stat-value" style="color:#10b981;">{{ total_school_sups }}</div>
+    <div class="stat-label">School Supervisors</div>
+  </div>
+  <div class="stat-card" style="border-top:3px solid #8b5cf6;">
+    <div class="stat-icon">🏢</div>
+    <div class="stat-value" style="color:#8b5cf6;">{{ total_industry_sups }}</div>
+    <div class="stat-label">Industry Supervisors</div>
+  </div>
+  <div class="stat-card" style="border-top:3px solid #f59e0b;">
+    <div class="stat-icon">📖</div>
+    <div class="stat-value" style="color:#f59e0b;">{{ total_logs }}</div>
+    <div class="stat-label">Total Logs</div>
+  </div>
+  <div class="stat-card" style="border-top:3px solid #ef4444;">
+    <div class="stat-icon">⚠️</div>
+    <div class="stat-value" style="color:#ef4444;">{{ unassigned_students }}</div>
+    <div class="stat-label">Unassigned Students</div>
+  </div>
+</div>
+
+{% if unassigned_students > 0 %}
+<div class="alert alert-info">
+  ⚠️ <strong>{{ unassigned_students }} student{{ unassigned_students|pluralize }}</strong> still need supervisor assignments.
+  <a href="{% url 'admin_students' %}" style="font-weight:700;">Assign now →</a>
+</div>
+{% endif %}
+
+<div class="two-col">
+  <div class="card">
+    <div class="card-title">Recently Registered Students</div>
+    {% for student in recent_students %}
+    <div class="list-item">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="avatar" style="background:#0ea5e9;">{{ student.get_full_name|slice:":2"|upper }}</div>
+        <div>
+          <div style="font-weight:600;font-size:13px;">{{ student.get_full_name }}</div>
+          <div style="font-size:11px;color:#94a3b8;">{{ student.student_profile.reg_number }} · {{ student.student_profile.company }}</div>
+        </div>
+      </div>
+      <a href="{% url 'admin_assign' student.id %}" class="btn btn-primary btn-sm">Assign</a>
+    </div>
+    {% empty %}
+    <div class="empty-state" style="padding:12px;">No students registered yet.</div>
+    {% endfor %}
+    <div style="margin-top:12px;">
+      <a href="{% url 'admin_students' %}" class="btn btn-primary btn-sm">View All Students →</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Log Activity</div>
+    <div class="info-row">
+      <span class="info-label">Total Logs</span>
+      <span class="info-value">{{ total_logs }}</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Approved</span>
+      <span class="info-value" style="color:#22c55e;">{{ approved_logs }}</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Pending Review</span>
+      <span class="info-value" style="color:#f59e0b;">{{ pending_logs }}</span>
+    </div>
+    {% if total_logs %}
+    <div style="margin-top:14px;">
+      <div style="font-size:12px;color:#64748b;margin-bottom:6px;">Approval Rate</div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" style="width:{% widthratio approved_logs total_logs 100 %}%;background:#22c55e;"></div>
+      </div>
+      <div style="font-size:11px;color:#94a3b8;margin-top:3px;">{% widthratio approved_logs total_logs 100 %}% approved</div>
+    </div>
+    {% endif %}
+    <div style="margin-top:12px;">
+      <a href="{% url 'admin_reports' %}" class="btn btn-primary btn-sm">View Full Report →</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

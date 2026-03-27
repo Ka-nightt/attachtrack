@@ -1,0 +1,111 @@
+{% extends 'core/base.html' %}
+{% block title %}Review Log — Industry Supervisor{% endblock %}
+{% block sidebar %}{% include 'core/industry/sidebar.html' %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Review Log Entry</h2>
+    <p class="page-sub">{{ log.student.get_full_name }} &nbsp;·&nbsp; {{ log.date }}</p>
+  </div>
+  <a href="{% url 'industry_logs' %}" class="btn btn-ghost">← Back to Logs</a>
+</div>
+
+<div class="two-col">
+  <div>
+    <div class="log-card card-accent-purple" style="border-radius:10px;padding:20px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+        <h3 style="font-size:16px;font-weight:700;">{{ log.title }}</h3>
+        <span class="chip chip-{{ log.status }}">{{ log.get_status_display }}</span>
+      </div>
+      <div style="font-size:12px;color:#64748b;margin-bottom:10px;">
+        Week {{ log.week_number }} &nbsp;·&nbsp; {{ log.date }} &nbsp;·&nbsp; {{ log.get_entry_type_display }}
+      </div>
+      <p style="font-size:14px;color:#1e293b;line-height:1.7;">{{ log.description }}</p>
+
+      {% with files=log.evidence_files.all %}
+      {% if files %}
+      <div class="evidence-label" style="margin-top:14px;">📎 Evidence Files</div>
+      <div class="evidence-grid">
+        {% for f in files %}
+        {% if f.is_image %}
+        <div class="evidence-thumb" data-lightbox data-src="{{ f.file.url }}" data-name="{{ f.original_name }}">
+          <img src="{{ f.file.url }}" alt="{{ f.original_name }}">
+        </div>
+        {% else %}
+        <div class="evidence-thumb" title="{{ f.original_name }}" style="flex-direction:column;gap:2px;">
+          <span class="evidence-icon">{{ f.file_icon }}</span>
+          <span style="font-size:9px;color:#94a3b8;text-align:center;padding:0 4px;">{{ f.original_name|slice:":8" }}</span>
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+      {% for f in files %}{% if not f.is_image %}
+      <a href="{{ f.file.url }}" download style="font-size:11px;color:#0ea5e9;margin-right:8px;margin-top:4px;display:inline-block;">⬇ {{ f.original_name }}</a>
+      {% endif %}{% endfor %}
+      {% endif %}
+      {% endwith %}
+    </div>
+  </div>
+
+  <div class="card card-accent-purple">
+    <div class="card-title">Your Review</div>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Decision *</label>
+        <div style="display:flex;gap:12px;margin-top:4px;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;">
+            <input type="radio" name="status" value="approved" required> <span style="color:#22c55e;font-weight:700;">✅ Approve</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;">
+            <input type="radio" name="status" value="rejected"> <span style="color:#ef4444;font-weight:700;">✕ Reject</span>
+          </label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Performance Rating (1–5)</label>
+        <div style="display:flex;gap:8px;margin-top:4px;">
+          {% for i in "12345" %}
+          <label style="cursor:pointer;">
+            <input type="radio" name="rating" value="{{ i }}" style="display:none;" class="rating-radio">
+            <span class="rating-star" data-val="{{ i }}" style="font-size:24px;cursor:pointer;filter:grayscale(1);transition:filter 0.15s;">⭐</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Feedback / Comment</label>
+        <textarea name="supervisor_feedback" class="form-control" rows="4" placeholder="Write constructive feedback for the student..."></textarea>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button type="submit" class="btn btn-primary">Submit Review</button>
+        <a href="{% url 'industry_logs' %}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const stars = document.querySelectorAll('.rating-star');
+stars.forEach(star => {
+  star.addEventListener('click', () => {
+    const val = parseInt(star.dataset.val);
+    stars.forEach((s, i) => {
+      s.style.filter = i < val ? 'grayscale(0)' : 'grayscale(1)';
+    });
+    document.querySelectorAll('.rating-radio')[val - 1].checked = true;
+  });
+  star.addEventListener('mouseover', () => {
+    const val = parseInt(star.dataset.val);
+    stars.forEach((s, i) => s.style.filter = i < val ? 'grayscale(0)' : 'grayscale(1)');
+  });
+});
+document.querySelector('.form-group').addEventListener('mouseleave', () => {
+  const checked = document.querySelector('.rating-radio:checked');
+  const val = checked ? parseInt(checked.value) : 0;
+  stars.forEach((s, i) => s.style.filter = i < val ? 'grayscale(0)' : 'grayscale(1)');
+});
+</script>
+{% endblock %}

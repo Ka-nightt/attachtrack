@@ -1,0 +1,82 @@
+{% extends 'core/base.html' %}
+{% block title %}Analytics — School Supervisor{% endblock %}
+{% block sidebar %}{% include 'core/school/sidebar.html' %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2 class="page-title">Analytics Dashboard</h2>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card" style="border-top:3px solid #22c55e;">
+    <div class="stat-icon">✅</div><div class="stat-value" style="color:#22c55e;">{{ approval_rate }}%</div><div class="stat-label">Approval Rate</div>
+  </div>
+  <div class="stat-card" style="border-top:3px solid #0ea5e9;">
+    <div class="stat-icon">📖</div><div class="stat-value" style="color:#0ea5e9;">{{ avg_logs }}</div><div class="stat-label">Avg. Logs/Student</div>
+  </div>
+  <div class="stat-card" style="border-top:3px solid #8b5cf6;">
+    <div class="stat-icon">✅</div><div class="stat-value" style="color:#8b5cf6;">{{ att_confirm_rate }}%</div><div class="stat-label">Att. Confirmation</div>
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <div class="card-title">Log Status Distribution</div>
+    {% for status, count, color in status_dist %}
+    <div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+        <span style="font-size:13px;text-transform:capitalize;">{{ status }}</span>
+        <span style="font-size:13px;font-weight:700;">{{ count }}</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" style="width:{% if total_logs %}{% widthratio count total_logs 100 %}{% else %}0{% endif %}%;background:{{ color }};"></div>
+      </div>
+    </div>
+    {% endfor %}
+    {% comment %}Fallback direct rendering{% endcomment %}
+    {% if not status_dist %}
+    {% for status, count, color in student_stats|slice:":0" %}{% endfor %}
+    <div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+        <span style="font-size:13px;">Approved</span><span style="font-size:13px;font-weight:700;color:#22c55e;">{{ approved_logs }}</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:{% if total_logs %}{% widthratio approved_logs total_logs 100 %}{% else %}0{% endif %}%;background:#22c55e;"></div></div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+        <span style="font-size:13px;">Pending</span><span style="font-size:13px;font-weight:700;color:#f59e0b;">{{ pending_logs }}</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:{% if total_logs %}{% widthratio pending_logs total_logs 100 %}{% else %}0{% endif %}%;background:#f59e0b;"></div></div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+        <span style="font-size:13px;">Rejected</span><span style="font-size:13px;font-weight:700;color:#ef4444;">{{ rejected_logs }}</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:{% if total_logs %}{% widthratio rejected_logs total_logs 100 %}{% else %}0{% endif %}%;background:#ef4444;"></div></div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-title">Per-Student Performance</div>
+    {% for s in student_stats %}
+    <div style="padding:10px 0;border-bottom:1px solid #f1f5f9;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+        <span style="font-weight:600;font-size:13px;">{{ s.student.get_full_name }}</span>
+        <span style="font-size:12px;color:{% if s.progress >= 75 %}#22c55e{% elif s.progress >= 40 %}#f59e0b{% else %}#ef4444{% endif %};font-weight:700;">{{ s.progress }}%</span>
+      </div>
+      <div style="font-size:11px;color:#94a3b8;display:flex;gap:10px;flex-wrap:wrap;">
+        <span>📖 {{ s.log_count }} logs</span>
+        <span>✅ {{ s.approved }} approved</span>
+        <span>📅 {{ s.att_days }} days</span>
+        {% if s.avg_rating %}<span>⭐ {{ s.avg_rating }}/5</span>{% endif %}
+      </div>
+      <div class="progress-bar-wrap" style="margin-top:5px;">
+        <div class="progress-bar" style="width:{{ s.progress }}%;background:{% if s.progress >= 75 %}#22c55e{% elif s.progress >= 40 %}#f59e0b{% else %}#ef4444{% endif %};"></div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="empty-state" style="padding:12px;">No students assigned.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
