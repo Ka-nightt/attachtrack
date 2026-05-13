@@ -54,31 +54,47 @@ def home(request):
 
 def register_student(request):
     form = StudentRegisterForm(request.POST or None)
-    if request.method == 'POST' and form.is_valid():
-        cd = form.cleaned_data
-        rn = cd['reg_number']
-        user = User.objects.create_user(
-            username=rn,
-            password=cd['password'],
-            first_name=cd['first_name'],
-            last_name=cd['last_name'],
-            role='student',
-        )
-        StudentProfile.objects.create(
-            user=user,
-            reg_number=rn,
-            department=cd.get('department'),
-            company=cd['company'],
-            company_address=cd.get('company_address', ''),
-            start_date=cd['start_date'],
-            end_date=cd['end_date'],
-        )
-        login(request, user)
-        messages.success(request, f"Welcome {user.first_name}! Your account has been created.")
-        return redirect('dashboard')
+    if request.method == 'POST':
+        if form.is_valid():
+            cd = form.cleaned_data
+
+            # Get reg number — clean_reg_number returns a plain string
+            rn = cd['reg_number']
+            if isinstance(rn, str):
+                rn = rn.upper().strip()
+
+            # Get department — clean_department returns a Department object or None
+            dept = cd.get('department')
+
+            try:
+                user = User.objects.create_user(
+                    username=rn,
+                    password=cd['password'],
+                    first_name=cd['first_name'].strip(),
+                    last_name=cd['last_name'].strip(),
+                    role='student',
+                )
+                StudentProfile.objects.create(
+                    user=user,
+                    reg_number=rn,
+                    department=dept if hasattr(dept, 'pk') else None,
+                    company=cd['company'].strip(),
+                    company_address=cd.get('company_address', '').strip(),
+                    start_date=cd['start_date'],
+                    end_date=cd['end_date'],
+                )
+                login(request, user)
+                messages.success(request, f"Welcome {user.first_name}! Your account has been created.")
+                return redirect('dashboard')
+
+            except Exception as e:
+                messages.error(request, f"Registration failed: {str(e)}")
+        else:
+            # Form is invalid — errors will show in template
+            pass
+
     departments = Department.objects.all().order_by('name')
     return render(request, 'core/register_student.html', {'form': form, 'departments': departments})
-
 def register_supervisor(request):
     form = SupervisorRegisterForm(request.POST or None)
     if request.method == 'POST' and form.is_valid():
@@ -130,7 +146,7 @@ def register_admin(request):
         return redirect('dashboard')
     return render(request, 'core/register_admin.html', {'form': form})
 
-
+ 
 def login_view(request):
     form = LoginForm(request.POST or None)
     if request.method == 'POST' and form.is_valid():
@@ -141,23 +157,48 @@ def login_view(request):
         user = None
 
         if role == 'student':
+            # Try every possible way a student account could exist
+            identifier_upper = identifier.upper()
+            
+            # Method 1: match via StudentProfile reg_number (most reliable)
             try:
-                u = User.objects.get(role='student', student_profile__reg_number__iexact=identifier)
-                if u.check_password(password):
-                    user = u
-            except User.DoesNotExist:
+                profile = StudentProfile.objects.get(reg_number__iexact=identifier_upper)
+                if profile.user.check_password(password):
+                    user = profile.user
+            except StudentProfile.DoesNotExist:
                 pass
-        else:
-            parts = identifier.split()
-            if len(parts) >= 2:
-                first = parts[0]
-                last = ' '.join(parts[1:])
+
+            # Method 2: fallback — match by username directly
+            if not user:
                 try:
-                    u = User.objects.get(role=role, first_name__iexact=first, last_name__iexact=last)
-                    if u.check_password(password):
-                        user = u
+                    candidate = User.objects.get(
+                        role='student',
+                        username__iexact=identifier_upper
+                    )
+                    if candidate.check_password(password):
+                        user = candidate
                 except User.DoesNotExist:
                     pass
+
+            # Method 3: last resort — loop all students and compare
+            if not user:
+                for candidate in User.objects.filter(role='student'):
+                    if candidate.check_password(password):
+                        try:
+                            p = candidate.student_profile
+                            if p.reg_number.upper() == identifier_upper:
+                                user = candidate
+                                break
+                        except Exception:
+                            pass
+
+        else:
+            candidates = User.objects.filter(role=role)
+            for candidate in candidates:
+                full_name = f"{candidate.first_name} {candidate.last_name}".strip()
+                if full_name.lower() == identifier.lower() and candidate.check_password(password):
+                    user = candidate
+                    break
 
         if user:
             login(request, user)
@@ -166,8 +207,6 @@ def login_view(request):
             messages.error(request, "Invalid credentials. Please check your details and try again.")
 
     return render(request, 'core/login.html', {'form': form})
-
-
 def logout_view(request):
     logout(request)
     return redirect('login')

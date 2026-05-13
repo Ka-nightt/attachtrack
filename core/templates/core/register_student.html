@@ -43,7 +43,8 @@
         {% csrf_token %} {% if form.non_field_errors %} {% for e in
         form.non_field_errors %}
         <div class="alert alert-error">{{ e }}</div>
-        {% endfor %} {% endif %}
+        {% endif %}
+
         <div class="form-row">
           <div class="form-group">
             <label class="form-label">First Name *</label>

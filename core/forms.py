@@ -40,6 +40,8 @@ class StudentRegisterForm(forms.Form):
 
     def clean_department(self):
         name = self.cleaned_data.get('department', '').strip()
+        if isinstance(name, str):
+            name = name.strip()
         if name:
             dept, _ = Department.objects.get_or_create(name=name)
             return dept
